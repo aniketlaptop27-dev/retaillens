@@ -1,0 +1,23 @@
+# Secrets
+.env
+
+# Data (Olist CSVs are downloaded from Kaggle, not committed)
+data/raw/
+data/*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Power BI temp files (the .pbix itself is committed on Day 4)
+*.pbix.bak
+~$*
