@@ -1,4 +1,4 @@
-"""Run the whole pipeline from scratch: load raw, profile, build analytics, check.
+"""Run the whole pipeline from scratch: load raw, profile, build analytics, check, analyse.
 
 Stops at the first step that fails and exits with its code.
 
@@ -16,6 +16,7 @@ STEPS = [
     ("Profile raw data", ["profile_raw.py"]),
     ("Build analytics schema", ["build_analytics.py"]),
     ("Data quality checks", ["run_checks.py"]),
+    ("Analysis queries -> outputs/*.csv", ["run_analysis.py"]),
 ]
 
 
