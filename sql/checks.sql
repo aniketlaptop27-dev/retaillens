@@ -111,3 +111,39 @@ WHERE (SELECT count(DISTINCT order_id) FROM raw.order_reviews) <> (SELECT count(
 -- check: every person who ordered is in dim_customer
 SELECT (SELECT count(DISTINCT customer_unique_id) FROM raw.customers) AS raw_people, (SELECT count(*) FROM analytics.dim_customer) AS dim_rows
 WHERE (SELECT count(DISTINCT customer_unique_id) FROM raw.customers) <> (SELECT count(*) FROM analytics.dim_customer);
+
+-- ===================== Power BI columns (Day 4) =====================
+
+-- check: every customer has a state name and a map point
+SELECT customer_key, state FROM analytics.dim_customer
+WHERE state_name IS NULL OR state_lat IS NULL OR state_lng IS NULL;
+
+-- check: cohort set exactly for customers with a delivered order
+SELECT customer_key FROM analytics.dim_customer
+WHERE (delivered_orders > 0) <> (cohort_month IS NOT NULL);
+
+-- check: Loyal repeaters are exactly the customers with 2+ purchase days
+SELECT customer_key, rfm_segment, purchase_days FROM analytics.dim_customer
+WHERE (rfm_segment = 'Loyal repeaters') <> (purchase_days >= 2);
+
+-- check: customer lifetime revenue adds up to fact revenue
+SELECT (SELECT sum(lifetime_revenue) FROM analytics.dim_customer) AS dim_total,
+       (SELECT sum(price) FROM analytics.fact_order_items WHERE is_revenue) AS fact_total
+WHERE (SELECT sum(lifetime_revenue) FROM analytics.dim_customer)
+   <> (SELECT sum(price) FROM analytics.fact_order_items WHERE is_revenue);
+
+-- check: cohort columns set only on delivered items, never negative
+SELECT order_id, order_item_id FROM analytics.fact_order_items
+WHERE (is_revenue AND (months_since_first_order IS NULL OR months_since_first_order < 0 OR is_returning_purchase IS NULL))
+   OR (NOT is_revenue AND (months_since_first_order IS NOT NULL OR is_returning_purchase IS NOT NULL));
+
+-- check: every cohort customer has a month-0 purchase
+SELECT c.customer_key FROM analytics.dim_customer c
+WHERE c.cohort_month IS NOT NULL
+  AND NOT EXISTS (SELECT 1 FROM analytics.fact_order_items f
+                  WHERE f.customer_key = c.customer_key AND f.months_since_first_order = 0);
+
+-- check: review delivery bands agree with is_late
+SELECT order_id, delivery_band, is_late FROM analytics.fact_reviews
+WHERE (delivery_band LIKE 'Late:%')    <> coalesce(is_late, false)
+   OR (delivery_band LIKE 'On time:%') <> coalesce(NOT is_late, false);
