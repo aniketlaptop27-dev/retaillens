@@ -2,7 +2,7 @@
 
 Retail sales analysis of a Brazilian e-commerce marketplace, from raw CSVs to a Power BI dashboard with recommendations.
 
-> **Status: Day 2 of 5.** Raw data loaded and profiled, cleaned into a star schema, and guarded by 25 data quality checks. SQL analysis and the dashboard follow on Days 3–5.
+> **Status: Day 3 of 5.** Data loaded, cleaned into a star schema, checked, and analysed with 10 SQL questions. The Power BI dashboard and recommendations follow on Days 4–5.
 
 ## Business problem
 
@@ -22,6 +22,7 @@ Olist connects thousands of small sellers to Brazilian shoppers. The questions t
 - Row counts and data quality: [docs/data_profile.md](docs/data_profile.md)
 - Cleaning rules (what counts as revenue, late, etc.): [docs/cleaning_rules.md](docs/cleaning_rules.md)
 - Star schema diagram and table grains: [docs/model.md](docs/model.md)
+- Answers to the 10 analysis questions: [docs/findings.md](docs/findings.md)
 
 ## Stack
 
@@ -47,7 +48,7 @@ pip install -r requirements.txt
 python scripts/run_all.py
 ```
 
-`run_all.py` runs these four steps in order and stops at the first failure:
+`run_all.py` runs these five steps in order and stops at the first failure:
 
 | Step | Script | What it does |
 |---|---|---|
@@ -55,6 +56,7 @@ python scripts/run_all.py
 | 2 | `profile_raw.py` | rewrites `docs/data_profile.md` |
 | 3 | `build_analytics.py` | rebuilds the `analytics` star schema (~10 s) |
 | 4 | `run_checks.py` | runs `sql/checks.sql`; exits 1 if any check returns rows |
+| 5 | `run_analysis.py` | runs each query in `sql/analysis/` and saves it to `outputs/*.csv` |
 
 Every step is safe to run again.
 
@@ -63,9 +65,11 @@ Every step is safe to run again.
 ```
 sql/        01_raw_schema.sql (raw tables), 02_profile_raw.sql (profiling queries),
             03_analytics_schema.sql (star schema), checks.sql (data quality checks)
+sql/analysis/  one query per business question (01 to 10)
 scripts/    run_all.py, load_raw.py, profile_raw.py, build_analytics.py, run_checks.py,
-            db.py (connection from .env)
-docs/       data_dictionary.md, data_profile.md, cleaning_rules.md, model.md
+            run_analysis.py, db.py (connection from .env)
+outputs/    one CSV per analysis query
+docs/       data_dictionary.md, data_profile.md, cleaning_rules.md, model.md, findings.md
 notebooks/  ad-hoc exploration only
 data/raw/   the Olist CSVs (gitignored)
 ```
@@ -74,11 +78,11 @@ data/raw/   the Olist CSVs (gitignored)
 
 Dashboard screenshots arrive with the Power BI build on Day 4.
 
-## Key findings so far
+## Key findings
 
-- **R$13.22M of delivered revenue** across 96,478 orders. Only delivered orders count; the 1,721 orders stuck in shipped, invoiced or processing were almost all past their delivery estimate when the data ends.
-- **Only 3.1% of 96,096 customers bought twice.** Growth depends on new customers, so retention is the first business question to dig into.
-- **Late delivery is what sinks reviews.** 6.8% of delivered orders arrived late. Late orders average **2.3 stars against 4.3** for on-time orders, and **62% of them get a 1 or 2**, against 9%. Day 3 breaks this down by region and seller.
-- The top categories by revenue are Health & Beauty, Watches & Gifts and Bed, Bath & Table.
+- **Growth stalled in 2018.** Total revenue is R$13.2M, and Jan–Aug 2018 was up 141% on the same months of 2017, but monthly revenue has been flat since January 2018 at R$0.83M–0.98M a month. Order value is stuck at about R$137.
+- **Customers don't come back.** Only 2.2% bought again on a later day; a further 0.8% looked like repeaters but had only split one basket into several orders. "Lapsed big spenders" (one-time buyers of R$110+) are 22.5% of customers but **43% of revenue**.
+- **Late delivery costs a full star or more.** Late orders average **2.27 stars against 4.29**. Lateness is concentrated: Alagoas is late 21% of the time and Rio 12% (vs São Paulo's 4.5%), and 3% of sellers cause half of all late orders.
+- **São Paulo is 38% of revenue.** The top 10 categories make up 62%, led by Health & Beauty. Credit cards pay for 77% of orders, at 3.5 instalments on average.
 
-Full analysis and recommendations come on Days 3–5.
+Details and the numbers behind them: [docs/findings.md](docs/findings.md).

@@ -28,3 +28,20 @@
 - *Checks that could pass by accident.* A check that never fails proves nothing. I broke two prices on purpose: three checks failed with the offending rows printed and the script exited 1. Then I rebuilt and all 25 passed.
 
 **Next (Day 3):** SQL analysis on the star schema covering revenue trends, repeat customers, category performance, delivery by region and seller, and what drives bad reviews.
+
+## Day 3: 2026-12-31
+
+**Built:** 11 analysis queries in `sql/analysis/` covering the 10 business questions (late delivery is split into one query by state and one by seller). `run_analysis.py` saves each result to `outputs/*.csv` and is now step 5 of `run_all.py`. The answers, number first, are in [docs/findings.md](docs/findings.md), and the README now has a Key findings section.
+
+**Decision: count a repeat customer by purchase days, not orders.** The literal question gives 3.0% (2,801 customers with 2+ orders). Looking at the gap to the second order, 829 second orders were placed on the same day as the first. 786 of those customers never came back: their basket had been split into several orders at checkout. I report both numbers, 3.0% as asked and 2.2% for people who returned on a later day. RFM uses the stricter one, so "Loyal repeaters" means people who actually came back.
+
+**Problems and fixes:**
+- *Growth rates that meant nothing.* The first months have 0 to 750 orders, which gave month-on-month growth of +1,025,573% and −100%. Growth is now shown only inside the Feb 2017 to Aug 2018 analysis window. The zero-sale month (Nov 2016) still appears as 0, so the gap is visible.
+- *RFM with no F.* 98% of customers have a single purchase day, so a frequency quintile would put almost everyone in one bucket. F became a yes/no ("came back?"), and R and M are quintiles with a tie-breaker so the segments are identical on every run.
+- *Counts written as 1.0, 2.0.* A blank in an integer column (a rank on a total row, sums inside a UNION) made pandas write floats. The runner now converts whole-number float columns to integers before saving.
+- *Cohort cells the data can't see.* The August 2018 cohort has no month 1 yet. Unobserved cells are left empty rather than 0, and the average row is weighted only over cohorts that reached each month.
+- *Two findings that sounded right but weren't.* "About 2.5% of a cohort returns within a year" came from adding the monthly rates, which double-counts. A direct count gives 3.0%. I re-checked every number in `findings.md` against the CSVs or a direct query.
+
+**Surprises:** same-day split orders inflating the repeat rate; Rio de Janeiro late 2.7× as often as São Paulo next door; late rates of 14–19% in Feb–Mar 2018 against 3–7% normally; orders 8+ days late scoring as badly as orders that never arrived.
+
+**Next (Day 4):** Power BI build guide and DAX measures on the star schema.
