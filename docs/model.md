@@ -34,6 +34,8 @@ erDiagram
         int days_vs_estimate
         bool is_late
         bool is_interstate
+        int months_since_first_order "cohort position (Day 4)"
+        bool is_returning_purchase "bought on an earlier day (Day 4)"
     }
     fact_payments {
         char order_id PK
@@ -58,6 +60,7 @@ erDiagram
         numeric answer_hours
         int delivery_days
         bool is_late
+        text delivery_band "e.g. Late: 4-7 days (Day 4)"
     }
     dim_customer {
         int customer_key PK
@@ -69,6 +72,11 @@ erDiagram
         date first_order_date
         int orders_placed
         bool is_repeat_customer
+        text state_name "Day 4"
+        float state_lat "state map point (Day 4)"
+        text cohort "first delivered month (Day 4)"
+        int purchase_days "Day 4"
+        text rfm_segment "Day 4"
     }
     dim_product {
         int product_key PK
@@ -122,4 +130,18 @@ erDiagram
 - **Monthly trends:** filter `dim_date.in_analysis_window`.
 - `dim_date` has three relationships to `fact_order_items`. In Power BI, purchase date is the active one, and the others are used with `USERELATIONSHIP`.
 - Orders with no items (775, nearly all canceled or unavailable) are not in `fact_order_items`. They still appear in `fact_payments` and `fact_reviews` if they have rows there.
-- `analytics.category_map` and `analytics.zip_location` are helper tables used to build the dimensions. Do not import them into Power BI.
+- `analytics.category_map`, `analytics.zip_location` and `analytics.state_names` are helper tables used to build the dimensions. Do not import them into Power BI.
+
+## Columns added for Power BI (Day 4)
+
+Computed once in SQL so the report and the Day 3 queries read the same values. Q7 (RFM) and Q9 (reviews) now use them, and their CSVs did not change.
+
+| Table | Columns | Used for |
+|---|---|---|
+| `dim_customer` | `state_name`, `region`, `state_lat`, `state_lng` | the state map (exact points, no geocoding) |
+| `dim_customer` | `delivered_orders`, `purchase_days`, `lifetime_revenue`, `cohort_month`, `cohort` | customer value and cohort rows |
+| `dim_customer` | `recency_days`, `r_score`, `m_score`, `rfm_segment`, `rfm_segment_sort` | RFM segments |
+| `fact_order_items` | `months_since_first_order`, `is_returning_purchase` | cohort matrix columns, returning-customer trend |
+| `fact_reviews` | `delivery_band`, `delivery_band_sort` | review score by delivery outcome |
+
+The Power BI measures are in `powerbi/measures.dax`, and the build steps are in `powerbi/BUILD_GUIDE.md`.
