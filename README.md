@@ -2,7 +2,7 @@
 
 Retail sales analysis of a Brazilian e-commerce marketplace, from raw CSVs to a Power BI dashboard with recommendations.
 
-> **Status: Day 4 of 5.** Data loaded, cleaned into a star schema, checked, analysed with 10 SQL questions, and modelled for a 3-page Power BI report (build guide, DAX measures, theme). Recommendations and polish follow on Day 5.
+> **Status: Day 4 of 5.** Data loaded, cleaned into a star schema, checked, analysed with 10 SQL questions, and turned into a 3-page Power BI report whose numbers match the SQL. Recommendations and polish follow on Day 5.
 
 ## Business problem
 
@@ -60,7 +60,7 @@ python scripts/run_all.py
 
 Every step is safe to run again.
 
-**Power BI report:** with the database running, follow [powerbi/BUILD_GUIDE.md](powerbi/BUILD_GUIDE.md) (connect to `localhost:5433`, import the 7 `analytics` tables) and check the numbers with [powerbi/CHECKLIST.md](powerbi/CHECKLIST.md). To refresh it, open `powerbi/RetailLens.pbix` and click **Home → Refresh**.
+**Power BI report:** with the database running, open `powerbi/RetailLens.pbix` and click **Home → Refresh**. The same report is also saved as a Power BI project (`powerbi/RetailLens.pbip`), and its pages are generated from code by `powerbi/build_report_pages.py`. To build it by hand instead, follow [powerbi/BUILD_GUIDE.md](powerbi/BUILD_GUIDE.md), then check the numbers with [powerbi/CHECKLIST.md](powerbi/CHECKLIST.md).
 
 ## Project layout
 
@@ -71,7 +71,8 @@ sql/analysis/  one query per business question (01 to 10), 11 = Power BI KPI ref
 scripts/    run_all.py, load_raw.py, profile_raw.py, build_analytics.py, run_checks.py,
             run_analysis.py, db.py (connection from .env)
 outputs/    one CSV per analysis query
-powerbi/    measures.dax, retaillens_theme.json, BUILD_GUIDE.md, CHECKLIST.md, RetailLens.pbix
+powerbi/    RetailLens.pbix, RetailLens.pbip (+ .Report/.SemanticModel folders), build_report_pages.py,
+            measures.dax, retaillens_theme.json, BUILD_GUIDE.md, CHECKLIST.md
 docs/       data_dictionary.md, data_profile.md, cleaning_rules.md, model.md, findings.md
 notebooks/  ad-hoc exploration only
 data/raw/   the Olist CSVs (gitignored)
@@ -84,8 +85,6 @@ Three report pages built in Power BI Desktop. The full report is in [docs/Retail
 | Executive overview | Customers | Operations |
 |---|---|---|
 | ![Executive overview](docs/screenshots/01_executive_overview.png) | ![Customers](docs/screenshots/02_customers.png) | ![Operations](docs/screenshots/03_operations.png) |
-
-Data model: [docs/screenshots/04_data_model.png](docs/screenshots/04_data_model.png)
 
 ## Key findings
 
