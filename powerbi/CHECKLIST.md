@@ -14,7 +14,7 @@ Tick each box as you go. In Cursor, change `[ ]` to `[x]`. The step numbers matc
 - [ ] 4b. `dim_date` marked as date table on `date`
 - [ ] 4c. Sort by column set for month_name, weekday_name, rfm_segment, delivery_band
 - [ ] 4d. Don't summarize set on lat/lng (and Latitude/Longitude data category), delivery_days, months_since_first_order, review_score, the `_key` columns
-- [ ] 5. `_Measures` table holds all 21 measures, each formatted
+- [ ] 5. `_Measures` table holds all 22 measures, each formatted
 - [ ] 5. Test card shows Total Revenue R$13.22M
 - [ ] 6. Theme applied; canvas 16:9; pages named Executive overview, Customers, Operations
 
@@ -31,7 +31,7 @@ Tick each box as you go. In Cursor, change `[ ]` to `[x]`. The step numbers matc
 
 ## Export
 - [ ] PDF exported to `docs\RetailLens_report.pdf`
-- [ ] 4 screenshots saved in `docs\screenshots\`
+- [ ] 3 screenshots saved in `docs\screenshots\`
 
 ---
 
@@ -94,7 +94,7 @@ The expected values come from `outputs\11_powerbi_kpi_reference.csv`, which `run
 
 ## Export (after every check passes)
 
-Export these 5 files exactly, with these names. Day 5 links them from the README.
+Export these 4 files exactly, with these names. Day 5 links them from the README.
 
 | File | What it is | How |
 |---|---|---|
@@ -102,7 +102,6 @@ Export these 5 files exactly, with these names. Day 5 links them from the README
 | `docs\screenshots\01_executive_overview.png` | page 1 | Snipping Tool, see below |
 | `docs\screenshots\02_customers.png` | page 2 | Snipping Tool |
 | `docs\screenshots\03_operations.png` | page 3 | Snipping Tool |
-| `docs\screenshots\04_data_model.png` | the 7 tables and 8 relationships | Snipping Tool in **Model view** |
 
 **Before exporting**
 - Delete the scratch page.
@@ -118,8 +117,6 @@ Export these 5 files exactly, with these names. Day 5 links them from the README
 5. Press **Win + Shift + S**, choose **Rectangle**, and drag exactly around the grey canvas, edge to edge.
 6. Click the notification and save as PNG with the name from the table. Create `docs\screenshots\` the first time.
 
-For `04_data_model.png`, go to **Model view**, arrange the boxes so no lines cross the table names, click **Fit to screen** (bottom right), and snip the diagram.
-
 Image width: aim for at least 1600 px. Snipping at 100% screen zoom on a 1080p screen gives about 1700 px, which is fine.
 
-**Commit after exporting**, as written in the Day 4 delivery notes: `powerbi/RetailLens.pbix`, the PDF and the 4 PNGs.
+**Commit after exporting**, as written in the Day 4 delivery notes: `powerbi/RetailLens.pbix`, the PDF and the 3 PNGs.
