@@ -69,3 +69,36 @@ The report itself (`RetailLens.pbix`, screenshots, PDF) is built from the guide 
 **Next (Day 5):** recommendations from the findings, final README polish with the screenshots, and a last end-to-end run.
 
 **Update (2027-01-01): report built.** The pages were generated from code instead of clicked together. I added the measures to the model in one TMDL script and placed one visual by hand. Then I saved the report as a Power BI project (`.pbip`), where every visual is a small JSON file, and wrote `powerbi/build_report_pages.py` to generate all 3 pages: fields, exact positions on the layout grid, titles, sorting, filters and colours. Only the state map was set up in Desktop. Before building any page, I ran all 20 KPI checks as one DAX query in Power BI's DAX query view, and every value matched `outputs/11_powerbi_kpi_reference.csv` to 4 decimals. Two fixes came out of looking at the result. The YoY card showed "(Blank)" over the full date range, so a text measure (*Revenue YoY Label*) now shows "—". The map needed its latitude and longitude averaged per state rather than listed raw. The screenshots and the PDF export are in `docs/`.
+
+## Day 5: 2027-01-01
+
+**Built:**
+- [docs/dashboard_check.md](docs/dashboard_check.md): every number in the exported report compared with the SQL.
+- [docs/recommendations.md](docs/recommendations.md): five actions, each with its evidence, expected impact and how to measure it. Every number comes from the new query `sql/analysis/12_recommendation_evidence.sql`.
+- One-command rebuild: `scripts/run_all.py` now ends with the headline numbers, and a `Makefile` gives the same commands on Mac and Linux.
+- The final README: flow diagram, reproduction steps, screenshots, top 5 findings and limitations.
+
+**Decision: aim the delivery recommendation at volume, not at the highest late rates.** The worst late rates are in Alagoas (21%), Maranhão and Sergipe, but those three states have only 1,453 orders between them. Among states with 1,000+ orders, the worst are Ceará, Bahia and Rio de Janeiro: 16,886 orders and 2,068 late ones. Fixing those three removes about 924 late orders; fixing the top-rate states would remove about 160. The same reasoning applied to sellers. The 98 sellers behind half of all late orders are mostly just busy (8.1% late against 5.7% for the rest), so the recommendation targets the 30 sellers who are both busy and late at least twice the national rate.
+
+**Problems and fixes:**
+- *A Day 3 number was wrong.* "96 sellers produce half of the late orders" used a running total with no tie-breaker. Postgres's default window frame adds up tied sellers together, so the threshold was reached a couple of sellers early. With a row-by-row running total the answer is 98. Corrected in `findings.md`.
+- *The dashboard check found no number mismatches, but it did find two display flaws.* The "Top 10 categories" chart showed only 8 bars without scrolling, so the screenshot left out two categories, and the YoY card's label was cut off. Both are fixed in `build_report_pages.py`: a taller chart with the value axis hidden, and a shorter label. The pages need regenerating and re-exporting for the screenshots to show it.
+- *Reading numbers out of a PDF.* In layout mode, the text extractor mixed columns from neighbouring visuals onto one line, so the cohort row for 2017-04 picked up "Lapsed big spenders 42.9%". Reading-order mode keeps each visual's text together. My first parser also took the R$ 13M card and the R$ 0.5M axis labels for category bars. Matching only bar labels (`R$ x.xxM`) fixed it.
+
+**Next:** none for this build. Possible extensions: publish the report to the Power BI service with a scheduled refresh, and run the second-purchase journey (recommendation 5) as an A/B test.
+
+## Week summary
+
+| Day | Built | Proof it works |
+|---|---|---|
+| 1 | Docker PostgreSQL, a loader for the 9 CSVs, raw schema with keys, data profile and dictionary | 1,550,922 rows loaded, counts match the CSVs, reruns are identical |
+| 2 | Cleaning rules and a star schema (3 facts, 4 dims) | 25 data quality checks that fail loudly, tested by breaking data on purpose |
+| 3 | 10 business questions in SQL (CTEs, window functions), results as CSVs, findings | Every claim re-checked against the CSVs; two wrong claims caught and fixed |
+| 4 | Power BI model, 22 DAX measures, theme, a 3-page report generated from code | 20 KPI checks in DAX match the SQL to 4 decimals |
+| 5 | Dashboard check, recommendations, one-command rebuild, final README | 230 numbers on the report match the SQL; a full rebuild from raw CSVs takes ~45 s |
+
+**What went well:**
+- **Checking each layer against the one before** (CSV → raw → star schema → SQL → DAX → PDF) caught real mistakes: a hidden zero-sale month, double-counted retention, same-day split orders inflating the repeat rate, and a window-frame bug.
+- **Computing segments, cohorts and bands once, in SQL,** kept the dashboard and the analysis from ever disagreeing.
+
+**What I'd do differently:** write the KPI reference query (Day 4) on Day 2. It doubles as a regression test, and would have caught the seller-count bug on day 3.
