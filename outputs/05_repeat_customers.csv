@@ -1,0 +1,9 @@
+customer_group,customers,pct_of_customers,orders,pct_of_orders,revenue,pct_of_revenue,revenue_per_customer,median_days_to_return
+1 order,90557,97.0,90557,93.86,12493089.36,94.49,137.96,
+2 orders,2573,2.76,5146,5.33,631274.9,4.77,245.35,
+3 orders,181,0.19,543,0.56,65974.42,0.5,364.5,
+4+ orders,47,0.05,232,0.24,31159.43,0.24,662.97,
+Repeat: 2+ orders,2801,3.0,5921,6.14,728408.75,5.51,260.05,
+"Repeat: 2+ orders, all on one day",786,0.84,1598,1.66,181772.2,1.37,231.26,
+Repeat: came back on a later day,2015,2.16,4323,4.48,546636.55,4.13,271.28,74
+All customers with a delivered order,93358,100.0,96478,100.0,13221498.11,100.0,141.62,

@@ -1,0 +1,6 @@
+segment,rule,customers,pct_of_customers,revenue,pct_of_revenue,avg_recency_days,avg_orders,avg_revenue_per_customer,min_spend,max_spend
+Lapsed big spenders,"1 purchase day, R 1-3, M 4-5",21047,22.54,5667425.26,42.87,336,1.02,269.27,109.9,13440.0
+Recent big spenders,"1 purchase day, R 4-5, M 4-5",14715,15.76,3913113.6,29.6,92,1.01,265.93,109.9,7160.0
+Lapsed small spenders,"1 purchase day, R 1-3, M 1-3",34014,36.43,1903658.11,14.4,338,1.01,55.97,2.29,109.9
+Recent small spenders,"1 purchase day, R 4-5, M 1-3",21567,23.1,1190664.59,9.01,90,1.0,55.21,0.85,109.88
+Loyal repeaters,Bought on 2+ different days,2015,2.16,546636.55,4.13,192,2.15,271.28,11.98,4080.0
