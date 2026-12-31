@@ -45,3 +45,25 @@
 **Surprises:** same-day split orders inflating the repeat rate; Rio de Janeiro late 2.7× as often as São Paulo next door; late rates of 14–19% in Feb–Mar 2018 against 3–7% normally; orders 8+ days late scoring as badly as orders that never arrived.
 
 **Next (Day 4):** Power BI build guide and DAX measures on the star schema.
+
+## Day 4: 2026-12-31
+
+**Built:** everything needed to build the Power BI report by hand.
+- [powerbi/measures.dax](powerbi/measures.dax): 21 commented measures, including the 11 asked for.
+- [powerbi/BUILD_GUIDE.md](powerbi/BUILD_GUIDE.md): a step-by-step guide covering connection, model, measures, three pages with exact visual positions, and a colour and layout guide.
+- `powerbi/retaillens_theme.json`: the report theme.
+- [powerbi/CHECKLIST.md](powerbi/CHECKLIST.md): a tick list, 20 KPI checks and the export list.
+- New columns on the star schema for the report, 7 new data quality checks (32 in total), and `sql/analysis/11_powerbi_kpi_reference.sql`, which computes the value each card must show.
+
+The report itself (`RetailLens.pbix`, screenshots, PDF) is built from the guide in Power BI Desktop.
+
+**Decision: compute segments, cohorts and bands in SQL, not in DAX.** RFM segments, cohort months, "returning purchase" flags and review delivery bands could all be calculated in Power BI. But then the same rule would exist twice, once in the Day 3 SQL and once in DAX, and the two would drift apart. These are now columns on the star schema. Q7 and Q9 were rewritten to read them, and their CSVs came out byte-identical, which proves the columns match Day 3. DAX only does what has to react to filters: totals, ratios and time comparisons.
+
+**Problems and fixes:**
+- *A 5-minute build.* The first version of the returning-purchase column looked up each customer's first order with a subquery per row, 93,000 lookups with no index yet. Rewriting it as one grouped join brought the full build back to 22 seconds.
+- *A DAX trap with blanks.* In DAX, `BLANK() = FALSE()` is true, so a late-rate denominator written as "is_late is true or false" would quietly count the 8 orders with no delivery date as on time. The measures use `NOT ISBLANK(...)`, and the reason is written next to them.
+- *YoY over the whole range is meaningless.* With no date filter, "same period last year" compares 2016–2018 with 2015–2017. *Revenue YoY %* returns blank for periods over a year, and *Revenue MoM %* returns blank unless exactly one month is in view. The guide tells you to show a hint on the card instead of a misleading number.
+- *Maps.* Power BI's Bing map visual is being retired in favour of Azure Maps, and a state code like "SP" or a name like "Amazonas" can geocode to the wrong country. The model now carries one exact latitude and longitude per state, so the map needs no geocoding.
+- *Checking a report I can't open.* I can't run Power BI. Every card's expected value is computed in SQL with the same definition as its measure (`outputs/11_powerbi_kpi_reference.csv`) and traced back to a Day 3 CSV, so any mistake in the build shows up as a mismatch in the checklist.
+
+**Next (Day 5):** recommendations from the findings, final README polish with the screenshots, and a last end-to-end run.

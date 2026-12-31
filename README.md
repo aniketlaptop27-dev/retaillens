@@ -2,7 +2,7 @@
 
 Retail sales analysis of a Brazilian e-commerce marketplace, from raw CSVs to a Power BI dashboard with recommendations.
 
-> **Status: Day 3 of 5.** Data loaded, cleaned into a star schema, checked, and analysed with 10 SQL questions. The Power BI dashboard and recommendations follow on Days 4–5.
+> **Status: Day 4 of 5.** Data loaded, cleaned into a star schema, checked, analysed with 10 SQL questions, and modelled for a 3-page Power BI report (build guide, DAX measures, theme). Recommendations and polish follow on Day 5.
 
 ## Business problem
 
@@ -26,7 +26,7 @@ Olist connects thousands of small sellers to Brazilian shoppers. The questions t
 
 ## Stack
 
-PostgreSQL 16 (Docker) · Python 3.12 + pandas + SQLAlchemy (loading) · SQL (analysis) · Power BI Desktop + DAX (dashboard)
+PostgreSQL 16 (Docker) · Python 3.12 + pandas + SQLAlchemy (loading) · SQL (analysis) · Power BI Desktop + DAX (dashboard, built from [powerbi/BUILD_GUIDE.md](powerbi/BUILD_GUIDE.md))
 
 ## How to run
 
@@ -54,21 +54,24 @@ python scripts/run_all.py
 |---|---|---|
 | 1 | `load_raw.py --recreate` | builds the `raw` schema and loads all 9 CSVs (~20 s) |
 | 2 | `profile_raw.py` | rewrites `docs/data_profile.md` |
-| 3 | `build_analytics.py` | rebuilds the `analytics` star schema (~10 s) |
-| 4 | `run_checks.py` | runs `sql/checks.sql`; exits 1 if any check returns rows |
-| 5 | `run_analysis.py` | runs each query in `sql/analysis/` and saves it to `outputs/*.csv` |
+| 3 | `build_analytics.py` | rebuilds the `analytics` star schema (~25 s) |
+| 4 | `run_checks.py` | runs the 32 checks in `sql/checks.sql`; exits 1 if any returns rows |
+| 5 | `run_analysis.py` | runs each query in `sql/analysis/` and saves it to `outputs/*.csv`, including the Power BI KPI reference |
 
 Every step is safe to run again.
+
+**Power BI report:** with the database running, follow [powerbi/BUILD_GUIDE.md](powerbi/BUILD_GUIDE.md) (connect to `localhost:5433`, import the 7 `analytics` tables) and check the numbers with [powerbi/CHECKLIST.md](powerbi/CHECKLIST.md). To refresh it, open `powerbi/RetailLens.pbix` and click **Home → Refresh**.
 
 ## Project layout
 
 ```
 sql/        01_raw_schema.sql (raw tables), 02_profile_raw.sql (profiling queries),
             03_analytics_schema.sql (star schema), checks.sql (data quality checks)
-sql/analysis/  one query per business question (01 to 10)
+sql/analysis/  one query per business question (01 to 10), 11 = Power BI KPI reference
 scripts/    run_all.py, load_raw.py, profile_raw.py, build_analytics.py, run_checks.py,
             run_analysis.py, db.py (connection from .env)
 outputs/    one CSV per analysis query
+powerbi/    measures.dax, retaillens_theme.json, BUILD_GUIDE.md, CHECKLIST.md, RetailLens.pbix
 docs/       data_dictionary.md, data_profile.md, cleaning_rules.md, model.md, findings.md
 notebooks/  ad-hoc exploration only
 data/raw/   the Olist CSVs (gitignored)
@@ -76,7 +79,13 @@ data/raw/   the Olist CSVs (gitignored)
 
 ## Screenshots
 
-Dashboard screenshots arrive with the Power BI build on Day 4.
+Three report pages built in Power BI Desktop. The full report is in [docs/RetailLens_report.pdf](docs/RetailLens_report.pdf).
+
+| Executive overview | Customers | Operations |
+|---|---|---|
+| ![Executive overview](docs/screenshots/01_executive_overview.png) | ![Customers](docs/screenshots/02_customers.png) | ![Operations](docs/screenshots/03_operations.png) |
+
+Data model: [docs/screenshots/04_data_model.png](docs/screenshots/04_data_model.png)
 
 ## Key findings
 
