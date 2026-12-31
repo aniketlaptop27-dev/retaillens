@@ -160,10 +160,10 @@ p1.append(("title", 24, 6, 640, 76, textbox("RetailLens · Executive overview",
 p1.append(("date_slicer", 680, 8, 360, 68, slicer(col("dim_date", "date"), "Between", "Purchase date"), None, title_objs(None, False)))
 p1.append(("cat_slicer", 1056, 8, 200, 68, slicer(col("dim_product", "category"), "Dropdown", "Category"), None, title_objs(None, False)))
 for i, (m, label) in enumerate([("Total Revenue", "Revenue"), ("Orders", "Orders"), ("Average Order Value", "Average order value"),
-                                 ("Customers", "Customers"), ("Revenue YoY Label", "Revenue vs same period last year"),
+                                 ("Customers", "Customers"), ("Revenue YoY Label", "YoY revenue growth"),
                                  ("Late Delivery %", "Late deliveries")]):
     p1.append((f"kpi{i}", 24 + i * 208, 88, 192, 96, card(m, label), None, title_objs(None, False)))
-p1.append(("trend", 512, 200, 744, 196,
+p1.append(("trend", 512, 200, 744, 164,
            chart("lineChart", col("dim_date", "year_month"), [meas("Total Revenue")],
                  tooltips=[meas("Orders"), meas("Revenue MoM %"), meas("Revenue YoY %")],
                  sort=(col("dim_date", "year_month"), "Ascending"),
@@ -173,13 +173,14 @@ p1.append(("trend", 512, 200, 744, 196,
                           "lineStyles": [{"properties": {"strokeWidth": lit("2D"), "showMarker": lit("false")}}]}),
            [f_in("window", col("dim_date", "in_analysis_window"), ["true"])],
            title_objs("Revenue by month (Feb 2017 – Aug 2018)")))
-p1.append(("topcat", 512, 412, 744, 284,
+p1.append(("topcat", 512, 380, 744, 316,
            chart("clusteredBarChart", col("dim_product", "category"), [meas("Total Revenue")],
                  tooltips=[meas("Revenue % of Total"), meas("Orders")],
                  sort=(meas("Total Revenue"), "Descending"),
                  objects={**axes_clean, "dataPoint": [fill(BLUE)],
                           "labels": [{"properties": {"show": lit("true"), "labelDisplayUnits": lit("1000000D"), "labelPrecision": lit("2L"), "fontSize": lit("8D")}}],
-                          "categoryAxis": [{"properties": {"showAxisTitle": lit("false"), "fontSize": lit("8D")}}]}),
+                          "categoryAxis": [{"properties": {"showAxisTitle": lit("false"), "fontSize": lit("8D")}}],
+                          "valueAxis": [{"properties": {"show": lit("false")}}]}),
            [f_topn("top10", col("dim_product", "category"), meas("Total Revenue"), 10)],
            title_objs("Top 10 categories by revenue (62% of the total)")))
 pages.append((FIRST_PAGE, "Executive overview", p1))
