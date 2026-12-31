@@ -334,6 +334,164 @@ LEFT JOIN (
 ) d ON d.order_id = r.order_id
 WHERE r.rn = 1;
 
+-- ---------------------------------------------------------------------------
+-- Day 4: columns for Power BI. Computed here, once, so the report and the
+-- Day 3 SQL read the same values instead of re-deriving them in DAX.
+-- ---------------------------------------------------------------------------
+
+-- State names and one map point per state (average of its customers' zip points).
+-- Power BI maps place "SP" or "Amazonas" wrongly without help; exact
+-- coordinates avoid geocoding altogether.
+CREATE TABLE analytics.state_names (
+    state       char(2) PRIMARY KEY,
+    state_name  text    NOT NULL,
+    region      text    NOT NULL
+);
+INSERT INTO analytics.state_names VALUES
+    ('AC','Acre','North'), ('AL','Alagoas','Northeast'), ('AM','Amazonas','North'),
+    ('AP','Amapá','North'), ('BA','Bahia','Northeast'), ('CE','Ceará','Northeast'),
+    ('DF','Distrito Federal','Center-West'), ('ES','Espírito Santo','Southeast'),
+    ('GO','Goiás','Center-West'), ('MA','Maranhão','Northeast'), ('MG','Minas Gerais','Southeast'),
+    ('MS','Mato Grosso do Sul','Center-West'), ('MT','Mato Grosso','Center-West'),
+    ('PA','Pará','North'), ('PB','Paraíba','Northeast'), ('PE','Pernambuco','Northeast'),
+    ('PI','Piauí','Northeast'), ('PR','Paraná','South'), ('RJ','Rio de Janeiro','Southeast'),
+    ('RN','Rio Grande do Norte','Northeast'), ('RO','Rondônia','North'), ('RR','Roraima','North'),
+    ('RS','Rio Grande do Sul','South'), ('SC','Santa Catarina','South'), ('SE','Sergipe','Northeast'),
+    ('SP','São Paulo','Southeast'), ('TO','Tocantins','North');
+
+ALTER TABLE analytics.dim_customer
+    ADD COLUMN state_name        text,
+    ADD COLUMN region            text,
+    ADD COLUMN state_lat         double precision,
+    ADD COLUMN state_lng         double precision,
+    ADD COLUMN delivered_orders  integer NOT NULL DEFAULT 0,   -- delivered orders only
+    ADD COLUMN purchase_days     integer NOT NULL DEFAULT 0,   -- distinct days with a delivered order
+    ADD COLUMN lifetime_revenue  numeric(12,2) NOT NULL DEFAULT 0,
+    ADD COLUMN cohort_month      date,                         -- month of first delivered order
+    ADD COLUMN cohort            text,                         -- same, as 'YYYY-MM' for matrix rows
+    ADD COLUMN recency_days      integer,                      -- days before 2018-08-30
+    ADD COLUMN r_score           smallint,                     -- 1-5, 5 = most recent
+    ADD COLUMN m_score           smallint,                     -- 1-5, 5 = highest spend
+    ADD COLUMN rfm_segment       text,
+    ADD COLUMN rfm_segment_sort  smallint;
+
+UPDATE analytics.dim_customer c
+SET state_name = s.state_name, region = s.region
+FROM analytics.state_names s
+WHERE s.state = c.state;
+
+UPDATE analytics.dim_customer c
+SET state_lat = p.lat, state_lng = p.lng
+FROM (SELECT state, avg(lat) AS lat, avg(lng) AS lng
+      FROM analytics.dim_customer WHERE lat IS NOT NULL GROUP BY state) p
+WHERE p.state = c.state;
+
+-- RFM (same rules as sql/analysis/07_rfm_segments.sql, which now reads these columns)
+WITH per_customer AS (
+    SELECT customer_key,
+           count(DISTINCT order_id)                    AS delivered_orders,
+           count(DISTINCT purchase_ts::date)           AS purchase_days,
+           sum(price)                                  AS lifetime_revenue,
+           date_trunc('month', min(purchase_ts))::date AS cohort_month,
+           DATE '2018-08-30' - max(purchase_ts)::date  AS recency_days
+    FROM analytics.fact_order_items
+    WHERE is_revenue
+    GROUP BY customer_key
+),
+scored AS (
+    SELECT *,
+           ntile(5) OVER (ORDER BY recency_days DESC, customer_key) AS r_score,
+           ntile(5) OVER (ORDER BY lifetime_revenue, customer_key)  AS m_score
+    FROM per_customer
+)
+UPDATE analytics.dim_customer c
+SET delivered_orders = s.delivered_orders,
+    purchase_days    = s.purchase_days,
+    lifetime_revenue = s.lifetime_revenue,
+    cohort_month     = s.cohort_month,
+    cohort           = to_char(s.cohort_month, 'YYYY-MM'),
+    recency_days     = s.recency_days,
+    r_score          = s.r_score,
+    m_score          = s.m_score,
+    rfm_segment      = CASE
+                           WHEN s.purchase_days >= 2               THEN 'Loyal repeaters'
+                           WHEN s.r_score >= 4 AND s.m_score >= 4  THEN 'Recent big spenders'
+                           WHEN s.r_score >= 4                     THEN 'Recent small spenders'
+                           WHEN s.m_score >= 4                     THEN 'Lapsed big spenders'
+                           ELSE                                         'Lapsed small spenders'
+                       END
+FROM scored s
+WHERE s.customer_key = c.customer_key;
+
+UPDATE analytics.dim_customer
+SET rfm_segment = coalesce(rfm_segment, 'No delivered order'),
+    rfm_segment_sort = CASE coalesce(rfm_segment, 'No delivered order')
+                           WHEN 'Loyal repeaters'       THEN 1
+                           WHEN 'Recent big spenders'   THEN 2
+                           WHEN 'Recent small spenders' THEN 3
+                           WHEN 'Lapsed big spenders'   THEN 4
+                           WHEN 'Lapsed small spenders' THEN 5
+                           ELSE 6
+                       END;
+ALTER TABLE analytics.dim_customer
+    ALTER COLUMN state_name SET NOT NULL,
+    ALTER COLUMN rfm_segment SET NOT NULL,
+    ALTER COLUMN rfm_segment_sort SET NOT NULL;
+
+-- Cohort position and returning purchases on each delivered order item.
+ALTER TABLE analytics.fact_order_items
+    ADD COLUMN months_since_first_order integer,   -- 0 = cohort month; NULL unless is_revenue
+    ADD COLUMN is_returning_purchase    boolean;   -- delivered, on a later day than the first; NULL unless is_revenue
+
+WITH firsts AS (
+    SELECT customer_key,
+           min(purchase_ts)::date                      AS first_delivered_day,
+           date_trunc('month', min(purchase_ts))::date AS cohort_month
+    FROM analytics.fact_order_items
+    WHERE is_revenue
+    GROUP BY customer_key
+)
+UPDATE analytics.fact_order_items f
+SET months_since_first_order =
+        (extract(year  FROM age(date_trunc('month', f.purchase_ts), c.cohort_month)) * 12
+       + extract(month FROM age(date_trunc('month', f.purchase_ts), c.cohort_month)))::int,
+    is_returning_purchase = f.purchase_ts::date > c.first_delivered_day
+FROM firsts c
+WHERE c.customer_key = f.customer_key AND f.is_revenue;
+
+-- Delivery band on reviews (same bands as sql/analysis/09_reviews_late_vs_on_time.sql)
+ALTER TABLE analytics.fact_reviews
+    ADD COLUMN delivery_band      text,
+    ADD COLUMN delivery_band_sort smallint;
+UPDATE analytics.fact_reviews
+SET (delivery_band, delivery_band_sort) = (
+    SELECT b, s FROM (VALUES (
+        CASE
+            WHEN is_late IS NULL AND order_status <> 'delivered' THEN 'Never delivered'
+            WHEN is_late IS NULL           THEN 'Delivered, no date'
+            WHEN days_vs_estimate <= -15   THEN 'On time: 15+ days early'
+            WHEN days_vs_estimate <= -8    THEN 'On time: 8-14 days early'
+            WHEN days_vs_estimate <= 0     THEN 'On time: 0-7 days early'
+            WHEN days_vs_estimate <= 3     THEN 'Late: 1-3 days'
+            WHEN days_vs_estimate <= 7     THEN 'Late: 4-7 days'
+            WHEN days_vs_estimate <= 14    THEN 'Late: 8-14 days'
+            ELSE                                'Late: 15+ days'
+        END,
+        CASE
+            WHEN is_late IS NULL AND order_status <> 'delivered' THEN 8
+            WHEN is_late IS NULL           THEN 9
+            WHEN days_vs_estimate <= -15   THEN 1
+            WHEN days_vs_estimate <= -8    THEN 2
+            WHEN days_vs_estimate <= 0     THEN 3
+            WHEN days_vs_estimate <= 3     THEN 4
+            WHEN days_vs_estimate <= 7     THEN 5
+            WHEN days_vs_estimate <= 14    THEN 6
+            ELSE                                7
+        END)) v(b, s));
+ALTER TABLE analytics.fact_reviews
+    ALTER COLUMN delivery_band SET NOT NULL,
+    ALTER COLUMN delivery_band_sort SET NOT NULL;
+
 -- Indexes for the joins Day 3 analysis will make
 CREATE INDEX ON analytics.fact_order_items (customer_key);
 CREATE INDEX ON analytics.fact_order_items (product_key);
