@@ -1,0 +1,21 @@
+n,kpi,powerbi_filter,expected,day3_source
+1,Total Revenue,none,13221498,01_monthly_revenue (sum of revenue)
+2,Orders,none,96478,"05_repeat_customers (All customers row, orders)"
+3,Customers,none,93358,"05_repeat_customers (All customers row, customers)"
+4,Average Order Value,none,137.04,findings.md Q2 (R$137.04)
+5,Freight % of Revenue,none,16.6%,new on Day 4
+6,Repeat Customer %,none,2.16%,05_repeat_customers (came back on a later day)
+7,Late Delivery %,none,6.77%,08a_late_delivery_by_state (All states row)
+8,Average Delivery Days,none,12.5,08a_late_delivery_by_state (All states row)
+9,Average Review Score,none,4.09,new on Day 4 (all reviewed orders)
+10,Total Revenue,date 2018-01-01 to 2018-08-31,7218125,01_monthly_revenue (2018-01 to 2018-08)
+11,Revenue YoY %,date 2018-01-01 to 2018-08-31,141.1%,findings.md Q1 (+141%)
+12,Revenue MoM %,month 2018-08 only,-3.4%,01_monthly_revenue (2018-08 revenue_mom_pct)
+13,Revenue MoM %,month 2017-11 only,52.4%,01_monthly_revenue (2017-11 revenue_mom_pct)
+14,Total Revenue,state SP,5069548,04_revenue_by_state (SP)
+15,Late Delivery %,state RJ,12.11%,08a_late_delivery_by_state (RJ)
+16,Revenue % of Total,category Health Beauty,9.33%,03_top_categories (Health Beauty share_pct)
+17,Revenue % of Total,RFM segment Lapsed big spenders,42.87%,07_rfm_segments (Lapsed big spenders pct_of_revenue)
+18,Cohort Retention %,"cohort 2017-05, month 1",0.46%,"06_cohort_retention (2017-05, m1)"
+19,Returning Customer %,month 2018-08 only,2.98%,new on Day 4
+20,Average Review Score,review delivery band Late: 4-7 days,2.10,09_reviews_late_vs_on_time (Late: 4-7 days)
