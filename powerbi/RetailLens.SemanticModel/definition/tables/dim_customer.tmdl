@@ -1,0 +1,236 @@
+table dim_customer
+	lineageTag: 9ec407c9-f736-4a89-b82c-3e216bd97fe0
+
+	column customer_key
+		dataType: int64
+		formatString: 0
+		lineageTag: a1e7d1b4-0c48-4a92-a074-71e7e7a875ae
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: b4004759-0ed4-42ec-bf60-c2a2c5120979
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column zip_code_prefix
+		dataType: string
+		lineageTag: 7830a7bd-1b38-4786-8034-8319dc6ea0b1
+		summarizeBy: none
+		sourceColumn: zip_code_prefix
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: a79163ef-ff25-4ccc-bccc-635103ed46b8
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column state
+		dataType: string
+		lineageTag: 548034a5-5dc4-4438-b6bf-3f93b6faaa62
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column lat
+		dataType: double
+		lineageTag: 40e9326e-d11b-470f-bfe6-40d7d1fe94d2
+		summarizeBy: sum
+		sourceColumn: lat
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column lng
+		dataType: double
+		lineageTag: 8dbd7762-e1dd-421b-8ac8-23178420f0c7
+		summarizeBy: sum
+		sourceColumn: lng
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column first_order_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a0c57f72-bb3d-4b9b-a090-9041203158ed
+		summarizeBy: none
+		sourceColumn: first_order_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column last_order_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b25d5005-b79e-4d3d-a56b-3f90dcb75caa
+		summarizeBy: none
+		sourceColumn: last_order_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column orders_placed
+		dataType: int64
+		formatString: 0
+		lineageTag: 465657d4-96f4-419d-8a8b-20940be09193
+		summarizeBy: sum
+		sourceColumn: orders_placed
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_repeat_customer
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 10998246-c0b9-4c89-8881-f2fee3385e1e
+		summarizeBy: none
+		sourceColumn: is_repeat_customer
+
+		annotation SummarizationSetBy = Automatic
+
+	column state_name
+		dataType: string
+		lineageTag: a785dfd7-9928-456a-89b4-f90e54479c0c
+		summarizeBy: none
+		sourceColumn: state_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 5188a475-8f37-4f4a-9484-da19c752c877
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column state_lat
+		dataType: double
+		lineageTag: fcc3591c-e084-418b-a772-e985343497ec
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: state_lat
+
+	column state_lng
+		dataType: double
+		lineageTag: 74bcabb9-b9e9-4b86-bcfc-5c92b4f9dabf
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: state_lng
+
+	column delivered_orders
+		dataType: int64
+		formatString: 0
+		lineageTag: 234233be-bbd1-465c-ac19-edc3686eb8de
+		summarizeBy: sum
+		sourceColumn: delivered_orders
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchase_days
+		dataType: int64
+		formatString: 0
+		lineageTag: d07c2081-70e1-40bb-a9c8-f4f31b818785
+		summarizeBy: sum
+		sourceColumn: purchase_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column lifetime_revenue
+		dataType: double
+		lineageTag: dec1bf2b-f057-401c-9e00-d5861eba891d
+		summarizeBy: sum
+		sourceColumn: lifetime_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cohort_month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 08599bef-6217-477a-8f46-1d884b77b98b
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cohort
+		dataType: string
+		lineageTag: 002ee783-515c-4076-9eaa-c1be9f58d095
+		summarizeBy: none
+		sourceColumn: cohort
+
+		annotation SummarizationSetBy = Automatic
+
+	column recency_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 30b4d89b-a15a-40e2-9960-78e8385e403b
+		summarizeBy: sum
+		sourceColumn: recency_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column r_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 357a6f80-e35e-4dcf-9163-7f7552363b2d
+		summarizeBy: sum
+		sourceColumn: r_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column m_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 6f85ab84-f323-44fe-ab6e-82082437c8d1
+		summarizeBy: sum
+		sourceColumn: m_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column rfm_segment
+		dataType: string
+		lineageTag: 54557b13-624e-4192-8afa-4e329cb80883
+		sourceColumn: rfm_segment
+		sortByColumn: rfm_segment_sort
+
+	column rfm_segment_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: 632b677a-afd3-405f-9623-42865bd2bd55
+		summarizeBy: sum
+		sourceColumn: rfm_segment_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "retaillens"),
+				    analytics_dim_customer = Source{[Schema="analytics",Item="dim_customer"]}[Data]
+				in
+				    analytics_dim_customer
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

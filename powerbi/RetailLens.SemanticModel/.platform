@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "RetailLens"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "546c54f0-ca33-41c1-a5c1-fb068452fdb9"
+  }
+}

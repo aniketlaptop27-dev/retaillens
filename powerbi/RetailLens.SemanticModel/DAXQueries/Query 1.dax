@@ -1,0 +1,27 @@
+EVALUATE
+SELECTCOLUMNS (
+{
+    ( "01 Total Revenue (13221498)", [Total Revenue] ),
+    ( "02 Orders (96478)", [Orders] ),
+    ( "03 Customers (93358)", [Customers] ),
+    ( "04 Average Order Value (137.04)", [Average Order Value] ),
+    ( "05 Freight % of Revenue (0.166)", [Freight % of Revenue] ),
+    ( "06 Repeat Customer % (0.0216)", [Repeat Customer %] ),
+    ( "07 Late Delivery % (0.0677)", [Late Delivery %] ),
+    ( "08 Average Delivery Days (12.5)", [Average Delivery Days] ),
+    ( "09 Average Review Score (4.09)", [Average Review Score] ),
+    ( "10 Revenue 2018 Jan-Aug (7218125)", CALCULATE ( [Total Revenue], DATESBETWEEN ( dim_date[date], DATE ( 2018, 1, 1 ), DATE ( 2018, 8, 31 ) ) ) ),
+    ( "11 Revenue YoY % 2018 Jan-Aug (1.411)", CALCULATE ( [Revenue YoY %], DATESBETWEEN ( dim_date[date], DATE ( 2018, 1, 1 ), DATE ( 2018, 8, 31 ) ) ) ),
+    ( "12 Revenue MoM % 2018-08 (-0.034)", CALCULATE ( [Revenue MoM %], dim_date[year_month] = "2018-08" ) ),
+    ( "13 Revenue MoM % 2017-11 (0.524)", CALCULATE ( [Revenue MoM %], dim_date[year_month] = "2017-11" ) ),
+    ( "14 Total Revenue SP (5069548)", CALCULATE ( [Total Revenue], dim_customer[state] = "SP" ) ),
+    ( "15 Late Delivery % RJ (0.1211)", CALCULATE ( [Late Delivery %], dim_customer[state] = "RJ" ) ),
+    ( "16 Revenue % of Total Health Beauty (0.0933)", CALCULATE ( [Revenue % of Total], dim_product[category] = "Health Beauty" ) ),
+    ( "17 Revenue % of Total Lapsed big spenders (0.4287)", CALCULATE ( [Revenue % of Total], dim_customer[rfm_segment] = "Lapsed big spenders" ) ),
+    ( "18 Cohort Retention % 2017-05 m1 (0.0046)", CALCULATE ( [Cohort Retention %], dim_customer[cohort] = "2017-05", fact_order_items[months_since_first_order] = 1 ) ),
+    ( "19 Returning Customer % 2018-08 (0.0298)", CALCULATE ( [Returning Customer %], dim_date[year_month] = "2018-08" ) ),
+    ( "20 Average Review Score Late 4-7 days (2.10)", CALCULATE ( [Average Review Score], fact_reviews[delivery_band] = "Late: 4-7 days" ) )
+},
+"Check (expected)", [Value1],
+"Power BI value", FORMAT ( [Value2], "#,0.0000" )
+)

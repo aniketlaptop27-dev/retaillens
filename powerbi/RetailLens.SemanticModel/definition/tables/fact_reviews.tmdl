@@ -1,0 +1,182 @@
+table fact_reviews
+	lineageTag: cd5a4224-17a0-4b9c-86af-2b27cc6c41cd
+
+	column order_id
+		dataType: string
+		lineageTag: ebe2ced2-f9b7-46fa-b37f-694dfd04cdbd
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_id
+		dataType: string
+		lineageTag: 93132bd6-c917-4eeb-993a-f1f914a2322b
+		summarizeBy: none
+		sourceColumn: review_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 273db5a1-7eb5-47a7-9d93-eff970de868a
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchase_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: bcb41c92-b9e7-4883-ae6f-5eab089bb3d4
+		summarizeBy: none
+		sourceColumn: purchase_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 2caacbcc-177a-4d04-afef-f04861ad3e57
+		summarizeBy: sum
+		sourceColumn: review_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_status
+		dataType: string
+		lineageTag: 17c8d163-dbd4-4318-84a1-3ea2dbaeaf06
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 66c46726-2709-4486-87be-a4990d6d65b9
+		summarizeBy: none
+		sourceColumn: review_score
+
+	column is_negative
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c102f7e9-ed78-4323-835a-0b0f5b6bc94a
+		summarizeBy: none
+		sourceColumn: is_negative
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_positive
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 12f239ff-0ae2-4ab7-81de-8da27b59fddc
+		summarizeBy: none
+		sourceColumn: is_positive
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_comment
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 71135c48-eabd-4ef6-bf1e-6449aa4d83ff
+		summarizeBy: none
+		sourceColumn: has_comment
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_created_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 094b1a11-6895-474c-b3f5-4bc6c5984a84
+		summarizeBy: none
+		sourceColumn: review_created_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column review_answered_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 18e9cfa6-5c18-4591-b169-23111371abb5
+		summarizeBy: none
+		sourceColumn: review_answered_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	column answer_hours
+		dataType: double
+		lineageTag: a87808d8-aeb2-460f-b056-d7a94d9d4c58
+		summarizeBy: sum
+		sourceColumn: answer_hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delivery_days
+		dataType: int64
+		formatString: 0
+		lineageTag: 2b4d7314-3f62-4088-a95b-dbbd95a2d411
+		summarizeBy: sum
+		sourceColumn: delivery_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_vs_estimate
+		dataType: int64
+		formatString: 0
+		lineageTag: 6dbda94e-524b-4ba6-aead-8eb89d587014
+		summarizeBy: sum
+		sourceColumn: days_vs_estimate
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_late
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8842298e-899c-42c3-8c90-5fd7dff030e3
+		summarizeBy: none
+		sourceColumn: is_late
+
+		annotation SummarizationSetBy = Automatic
+
+	column reviews_for_order
+		dataType: int64
+		formatString: 0
+		lineageTag: 3542a37c-2e04-400f-b694-5b5ac0ab0923
+		summarizeBy: sum
+		sourceColumn: reviews_for_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_band
+		dataType: string
+		lineageTag: 802fd179-e602-4d13-8163-d1a08e62a8d4
+		sourceColumn: delivery_band
+		sortByColumn: delivery_band_sort
+
+	column delivery_band_sort
+		dataType: int64
+		formatString: 0
+		lineageTag: da3e84c4-e503-477c-8343-2ae56e089df8
+		summarizeBy: sum
+		sourceColumn: delivery_band_sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_reviews = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "retaillens"),
+				    analytics_fact_reviews = Source{[Schema="analytics",Item="fact_reviews"]}[Data]
+				in
+				    analytics_fact_reviews
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

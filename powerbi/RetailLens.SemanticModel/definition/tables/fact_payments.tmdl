@@ -1,0 +1,95 @@
+table fact_payments
+	lineageTag: f6ab38cd-059b-43f7-a422-5c1942654822
+
+	column order_id
+		dataType: string
+		lineageTag: edb814b6-8ac2-4bc7-b7c6-e8a609915086
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_sequential
+		dataType: int64
+		formatString: 0
+		lineageTag: f394e5ce-1c15-47e1-83c9-4116f865d168
+		summarizeBy: sum
+		sourceColumn: payment_sequential
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: int64
+		formatString: 0
+		lineageTag: d4aa5c56-8853-45ce-8c02-2b6d39c53a70
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchase_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: dd15c627-1e0f-422a-a389-b699da85a61d
+		summarizeBy: none
+		sourceColumn: purchase_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_status
+		dataType: string
+		lineageTag: 5a9e4b70-5d93-4814-befa-2bbacd24d9a3
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_revenue
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6022b2c1-c4b7-4578-bceb-166c7b8e84f3
+		summarizeBy: none
+		sourceColumn: is_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_type
+		dataType: string
+		lineageTag: 3e51a520-1274-4acd-a351-ab749fdfc40f
+		summarizeBy: none
+		sourceColumn: payment_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column installments
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a495a32-5f13-4f14-879a-38a6e460d1a5
+		summarizeBy: sum
+		sourceColumn: installments
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_value
+		dataType: double
+		lineageTag: d057b73b-918c-41a4-b52a-8f10be656eb7
+		summarizeBy: sum
+		sourceColumn: payment_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_payments = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "retaillens"),
+				    analytics_fact_payments = Source{[Schema="analytics",Item="fact_payments"]}[Data]
+				in
+				    analytics_fact_payments
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

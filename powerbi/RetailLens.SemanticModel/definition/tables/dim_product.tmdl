@@ -1,0 +1,129 @@
+table dim_product
+	lineageTag: 58536fe6-eb7c-48da-8558-6f8d0abe27d5
+
+	column product_key
+		dataType: int64
+		formatString: 0
+		lineageTag: a81ae350-239a-4a71-80da-26c998c6785c
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: 74e2c42f-71ae-48ea-bb2b-65748a505a38
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_name_pt
+		dataType: string
+		lineageTag: 662db484-3a11-4c46-b37b-f8c9b2a43fbc
+		summarizeBy: none
+		sourceColumn: category_name_pt
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_name_en
+		dataType: string
+		lineageTag: e50290ac-1356-4cc1-b64c-fcda6f4aff25
+		summarizeBy: none
+		sourceColumn: category_name_en
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: c6fd3764-83d0-44e8-a485-f343bb4243d1
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column name_length
+		dataType: int64
+		formatString: 0
+		lineageTag: 18537f2c-f355-4850-8946-83bf6cc1491e
+		summarizeBy: none
+		sourceColumn: name_length
+
+		annotation SummarizationSetBy = Automatic
+
+	column description_length
+		dataType: int64
+		formatString: 0
+		lineageTag: df8ac56b-2352-48b9-aaf6-cd5a81cddcef
+		summarizeBy: none
+		sourceColumn: description_length
+
+		annotation SummarizationSetBy = Automatic
+
+	column photos_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 3e5dc8f9-c17a-4c7f-9d85-42ab5459b201
+		summarizeBy: none
+		sourceColumn: photos_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column weight_g
+		dataType: int64
+		formatString: 0
+		lineageTag: 95b33a48-0745-40fc-9909-306fd1afa842
+		summarizeBy: none
+		sourceColumn: weight_g
+
+		annotation SummarizationSetBy = Automatic
+
+	column length_cm
+		dataType: int64
+		formatString: 0
+		lineageTag: 09fb0270-64f5-4a41-ab2f-9caee8c61db0
+		summarizeBy: none
+		sourceColumn: length_cm
+
+		annotation SummarizationSetBy = Automatic
+
+	column height_cm
+		dataType: int64
+		formatString: 0
+		lineageTag: d327559f-4d62-43fb-a917-8965afdafdaa
+		summarizeBy: none
+		sourceColumn: height_cm
+
+		annotation SummarizationSetBy = Automatic
+
+	column width_cm
+		dataType: int64
+		formatString: 0
+		lineageTag: 6ea8a79b-75fe-47dd-8dd5-036fabae3d74
+		summarizeBy: none
+		sourceColumn: width_cm
+
+		annotation SummarizationSetBy = Automatic
+
+	column volume_cm3
+		dataType: int64
+		formatString: 0
+		lineageTag: 0a4c3cb8-fcdf-435a-bbe9-69177538381d
+		summarizeBy: none
+		sourceColumn: volume_cm3
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5433", "retaillens"),
+				    analytics_dim_product = Source{[Schema="analytics",Item="dim_product"]}[Data]
+				in
+				    analytics_dim_product
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

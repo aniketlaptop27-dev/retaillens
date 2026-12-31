@@ -1,0 +1,59 @@
+createOrReplace
+
+	ref table dim_date
+
+		column month_name
+			dataType: string
+			sortByColumn: month
+			sourceColumn: month_name
+
+		column weekday_name
+			dataType: string
+			sortByColumn: weekday
+			sourceColumn: weekday_name
+
+	ref table dim_customer
+
+		column state_lat
+			dataType: double
+			dataCategory: Latitude
+			summarizeBy: none
+			sourceColumn: state_lat
+
+		column state_lng
+			dataType: double
+			dataCategory: Longitude
+			summarizeBy: none
+			sourceColumn: state_lng
+
+		column rfm_segment
+			dataType: string
+			sortByColumn: rfm_segment_sort
+			sourceColumn: rfm_segment
+
+	ref table fact_reviews
+
+		column delivery_band
+			dataType: string
+			sortByColumn: delivery_band_sort
+			sourceColumn: delivery_band
+
+		column review_score
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: review_score
+
+	ref table fact_order_items
+
+		column delivery_days
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: delivery_days
+
+		column months_since_first_order
+			dataType: int64
+			formatString: 0
+			summarizeBy: none
+			sourceColumn: months_since_first_order
