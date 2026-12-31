@@ -1,0 +1,249 @@
+// =============================================================================
+// RetailLens: DAX measures
+// =============================================================================
+// How to add them (BUILD_GUIDE.md, step 5):
+//   1. Home > Enter data > name the table _Measures > Load. Then delete its column.
+//   2. Select _Measures, then Home > New measure. Paste ONE measure (from its
+//      name down to the line before the next "// ---") into the formula bar and
+//      press Enter.
+//   3. Set the format shown in the "Format:" line (Measure tools ribbon).
+//   4. Put each measure in the display folder named in "Folder:" (Model view >
+//      select the measure > Properties > Display folder). This step is optional.
+//
+// Table names must match exactly: fact_order_items, fact_payments, fact_reviews,
+// dim_customer, dim_product, dim_seller, dim_date (step 3 of the guide).
+//
+// Definitions follow docs/cleaning_rules.md:
+//   - Revenue = item price on delivered orders (is_revenue). Freight is separate.
+//   - Orders and customers are counted, never summed, from fact rows.
+//   - Lateness is measured only where it is known (is_late not blank).
+// Expected values for every card are in outputs/11_powerbi_kpi_reference.csv.
+// =============================================================================
+
+
+// --- Total Revenue ------------------------------------------------------------
+// Item revenue from delivered orders. Freight is not included.
+// Format: Currency, R$, 0 decimals (cards) | Folder: 1 Sales
+// Expected (no filters): 13,221,498
+Total Revenue =
+CALCULATE (
+    SUM ( fact_order_items[price] ),
+    fact_order_items[is_revenue] = TRUE ()
+)
+
+// --- Orders ---------------------------------------------------------------------
+// Delivered orders. An order with 3 items has 3 rows, so count distinct order ids.
+// Format: Whole number, thousands separator | Folder: 1 Sales
+// Expected: 96,478
+Orders =
+CALCULATE (
+    DISTINCTCOUNT ( fact_order_items[order_id] ),
+    fact_order_items[is_revenue] = TRUE ()
+)
+
+// --- Customers ------------------------------------------------------------------
+// People (customer_unique_id) with at least one delivered order.
+// Format: Whole number, thousands separator | Folder: 2 Customers
+// Expected: 93,358
+Customers =
+CALCULATE (
+    DISTINCTCOUNT ( fact_order_items[customer_key] ),
+    fact_order_items[is_revenue] = TRUE ()
+)
+
+// --- Average Order Value -----------------------------------------------------------
+// Revenue per delivered order. DIVIDE returns blank instead of an error on 0.
+// Format: Currency, R$, 2 decimals | Folder: 1 Sales
+// Expected: 137.04
+Average Order Value =
+DIVIDE ( [Total Revenue], [Orders] )
+
+// --- Revenue Previous Month (helper) ----------------------------------------------
+// Revenue for the month before the one in context. Needs dim_date marked as the
+// date table (guide step 4). Not shown on its own.
+// Format: Currency, R$, 0 decimals | Folder: 9 Helpers
+Revenue Previous Month =
+CALCULATE ( [Total Revenue], DATEADD ( dim_date[date], -1, MONTH ) )
+
+// --- Revenue MoM % ------------------------------------------------------------------
+// Month-over-month revenue growth. Only shown when exactly one month is in
+// context (a point on the monthly trend, or a card with one month selected).
+// Across a longer period it returns blank on purpose, because "growth vs the
+// previous month" has no meaning there.
+// Format: Percentage, 1 decimal | Folder: 1 Sales
+// Expected: Aug 2018 -3.4%, Nov 2017 +52.4%
+Revenue MoM % =
+IF (
+    HASONEVALUE ( dim_date[year_month] ),
+    DIVIDE ( [Total Revenue] - [Revenue Previous Month], [Revenue Previous Month] )
+)
+
+// --- Revenue Previous Year (helper) -------------------------------------------------
+// Revenue for the same dates one year earlier.
+// Format: Currency, R$, 0 decimals | Folder: 9 Helpers
+Revenue Previous Year =
+CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+
+// --- Revenue YoY % -------------------------------------------------------------------
+// Growth vs the same period a year earlier. Blank when the selected period is
+// longer than a year (comparing 2016-2018 with 2015-2017 means nothing), or when
+// there was no revenue a year earlier.
+// Format: Percentage, 1 decimal | Folder: 1 Sales
+// Expected: date range 2018-01-01 to 2018-08-31 -> +141.1%
+Revenue YoY % =
+VAR PeriodDays =
+    DATEDIFF ( MIN ( dim_date[date] ), MAX ( dim_date[date] ), DAY )
+RETURN
+    IF (
+        PeriodDays < 366,
+        DIVIDE ( [Total Revenue] - [Revenue Previous Year], [Revenue Previous Year] )
+    )
+
+// --- Repeat Customer % ---------------------------------------------------------------
+// Share of customers who bought on 2 or more different days, within the filters.
+// Days, not orders: 28% of 2+ order customers placed all their orders on the
+// same day (a split checkout), which is not a return visit (findings.md Q5).
+// Format: Percentage, 2 decimals | Folder: 2 Customers
+// Expected: 2.16%
+Repeat Customer % =
+VAR CustomerDays =
+    CALCULATETABLE (
+        SUMMARIZE ( fact_order_items, fact_order_items[customer_key], fact_order_items[purchase_date_key] ),
+        fact_order_items[is_revenue] = TRUE ()
+    )
+VAR DaysPerCustomer =
+    GROUPBY (
+        CustomerDays,
+        fact_order_items[customer_key],
+        "@Days", SUMX ( CURRENTGROUP (), 1 )
+    )
+VAR Repeaters =
+    COUNTROWS ( FILTER ( DaysPerCustomer, [@Days] >= 2 ) )
+RETURN
+    DIVIDE ( Repeaters, COUNTROWS ( DaysPerCustomer ) )
+
+// --- Returning Customer % --------------------------------------------------------------
+// Of the customers who bought in the period, the share who had bought before
+// on an earlier day. Use it on a monthly trend ("repeat rate trend").
+// Format: Percentage, 2 decimals | Folder: 2 Customers
+// Expected: Aug 2018 2.98%
+Returning Customer % =
+DIVIDE (
+    CALCULATE (
+        DISTINCTCOUNT ( fact_order_items[customer_key] ),
+        fact_order_items[is_revenue] = TRUE (),
+        fact_order_items[is_returning_purchase] = TRUE ()
+    ),
+    [Customers]
+)
+
+// --- Cohort Size (helper) -----------------------------------------------------------------
+// Customers in the cohort: those whose first delivered order is in the cohort
+// month. Filtering months_since_first_order replaces the matrix column's filter.
+// Format: Whole number | Folder: 2 Customers
+Cohort Size =
+CALCULATE ( [Customers], fact_order_items[months_since_first_order] = 0 )
+
+// --- Cohort Retention % -------------------------------------------------------------------
+// For the retention matrix: rows dim_customer[cohort], columns
+// fact_order_items[months_since_first_order]. The share of the cohort that
+// bought again N months after its first month.
+// Format: Percentage, 2 decimals | Folder: 2 Customers
+// Expected: cohort 2017-05, month 1 -> 0.46%
+Cohort Retention % =
+DIVIDE ( [Customers], [Cohort Size] )
+
+// --- Revenue % of Total --------------------------------------------------------------------
+// A row's share of revenue across all categories, customers, states and
+// sellers. Date slicers still apply. Used for top categories, states and RFM
+// segments. A Top 10 filter does not change the denominator, so the 10 shares
+// add up to 62%, not 100%.
+// Format: Percentage, 1 decimal | Folder: 1 Sales
+// Expected: Health Beauty 9.33%, Lapsed big spenders 42.87%
+Revenue % of Total =
+DIVIDE (
+    [Total Revenue],
+    CALCULATE (
+        [Total Revenue],
+        REMOVEFILTERS ( dim_product ),
+        REMOVEFILTERS ( dim_customer ),
+        REMOVEFILTERS ( dim_seller )
+    )
+)
+
+// --- Delivered Orders Measured (helper) -------------------------------------------------------
+// Delivered orders with a delivery date: the base for lateness and delivery days.
+// NOT ISBLANK matters: in DAX, BLANK() = FALSE() is true, so a test like
+// is_late = FALSE() would wrongly count the orders with no date as on time.
+// Format: Whole number | Folder: 3 Operations
+// Expected: 96,470
+Delivered Orders Measured =
+CALCULATE (
+    DISTINCTCOUNT ( fact_order_items[order_id] ),
+    NOT ISBLANK ( fact_order_items[is_late] )
+)
+
+// --- Late Orders (helper) ---------------------------------------------------------------------
+// Format: Whole number | Folder: 3 Operations
+// Expected: 6,534
+Late Orders =
+CALCULATE (
+    DISTINCTCOUNT ( fact_order_items[order_id] ),
+    fact_order_items[is_late] = TRUE ()
+)
+
+// --- Late Delivery % ----------------------------------------------------------------------------
+// Share of delivered orders that arrived after the estimated date. Distinct
+// order ids, so a seller is measured on the orders they shipped (Day 3 Q8b).
+// Format: Percentage, 2 decimals | Folder: 3 Operations
+// Expected: 6.77% overall, RJ 12.11%
+Late Delivery % =
+DIVIDE ( [Late Orders], [Delivered Orders Measured] )
+
+// --- Average Delivery Days -------------------------------------------------------------------------
+// Purchase to delivery, in days, averaged per order (not per item).
+// Format: Decimal, 1 decimal | Folder: 3 Operations
+// Expected: 12.5
+Average Delivery Days =
+AVERAGEX (
+    CALCULATETABLE (
+        SUMMARIZE ( fact_order_items, fact_order_items[order_id], fact_order_items[delivery_days] ),
+        NOT ISBLANK ( fact_order_items[delivery_days] )
+    ),
+    fact_order_items[delivery_days]
+)
+
+// --- Average Review Score ---------------------------------------------------------------------------
+// Mean review score (1-5), one review per order. Reviews link to customers and
+// purchase dates, not to products, so a category slicer does not change it.
+// Format: Decimal, 2 decimals | Folder: 3 Operations
+// Expected: 4.09 overall; band "Late: 4-7 days" 2.10
+Average Review Score =
+AVERAGE ( fact_reviews[review_score] )
+
+// --- Negative Review % ---------------------------------------------------------------------------------
+// Share of reviews scoring 1 or 2. Use it next to Average Review Score.
+// Format: Percentage, 1 decimal | Folder: 3 Operations
+// Expected: all late 62.4%, all on time 9.3%
+Negative Review % =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( fact_reviews ), fact_reviews[is_negative] = TRUE () ),
+    COUNTROWS ( fact_reviews )
+)
+
+// --- Freight ---------------------------------------------------------------------------------------------
+// Freight paid on delivered orders.
+// Format: Currency, R$, 0 decimals | Folder: 1 Sales
+Freight =
+CALCULATE (
+    SUM ( fact_order_items[freight_value] ),
+    fact_order_items[is_revenue] = TRUE ()
+)
+
+// --- Freight % of Revenue ----------------------------------------------------------------------------------
+// Freight as a share of item revenue: how much shipping adds on top of the
+// order. High in the far north and northeast (Day 3 Q4).
+// Format: Percentage, 1 decimal | Folder: 1 Sales
+// Expected: 16.6% overall, SP 13.9%
+Freight % of Revenue =
+DIVIDE ( [Freight], [Total Revenue] )
