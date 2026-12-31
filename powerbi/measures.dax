@@ -99,6 +99,16 @@ RETURN
         DIVIDE ( [Total Revenue] - [Revenue Previous Year], [Revenue Previous Year] )
     )
 
+// --- Revenue YoY Label -------------------------------------------------------------
+// Text version of Revenue YoY % for the KPI card: "+141.1%", or "—" when the
+// period is longer than a year (a card would otherwise show "(Blank)").
+// Format: Text (no format) | Folder: 1 Sales
+// Expected: date range 2018-01-01 to 2018-08-31 -> +141.1%
+Revenue YoY Label =
+VAR Growth = [Revenue YoY %]
+RETURN
+    IF ( ISBLANK ( Growth ), "—", FORMAT ( Growth, "+0.0%;-0.0%" ) )
+
 // --- Repeat Customer % ---------------------------------------------------------------
 // Share of customers who bought on 2 or more different days, within the filters.
 // Days, not orders: 28% of 2+ order customers placed all their orders on the
