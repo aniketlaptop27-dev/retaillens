@@ -56,7 +56,7 @@ Each answer comes from one query in `sql/analysis/`. The full result is in the C
 
 **6.77% of delivered orders were late. The rate ranges from 21.4% in Alagoas (AL) to 2.8% in Amazonas (AM).** ⚠ *Surprise:* Rio de Janeiro is late 12.1% of the time, 2.7× São Paulo's 4.5%, even though it sits next door and has the second-highest volume. It accounts for 1,496 late orders, the most of any state after SP.
 
-Among the 425 sellers with at least 50 orders, the median late rate is 5.7% and the worst is 30.1%. Lateness is concentrated: **96 of 2,970 sellers (3%) produce half of all late orders.** The carrier leg drives it more than the seller does. Late orders spent 28 days with the carrier against 8 for on-time orders, while sellers took only 3 days longer to hand them over (6 vs 3). ⚠ *Surprise:* the late rate spiked to 12% around Black Friday 2017 and to 14–19% in February and March 2018, against 3–7% in most months.
+Among the 425 sellers with at least 50 orders, the median late rate is 5.7% and the worst is 30.1%. Lateness is concentrated: **98 of 2,970 sellers (3%) produce half of all late orders** (corrected on Day 5 from 96; see BUILDLOG). The carrier leg drives it more than the seller does. Late orders spent 28 days with the carrier against 8 for on-time orders, while sellers took only 3 days longer to hand them over (6 vs 3). ⚠ *Surprise:* the late rate spiked to 12% around Black Friday 2017 and to 14–19% in February and March 2018, against 3–7% in most months.
 
 ## 9. Reviews: late vs on time
 `09_reviews_late_vs_on_time`
