@@ -21,3 +21,7 @@ Thumbs.db
 # Power BI temp files (the .pbix itself is committed on Day 4)
 *.pbix.bak
 ~$*
+
+# Power BI project: local cache (holds a copy of the data, ~29 MB) and per-user settings
+powerbi/*.SemanticModel/.pbi/
+powerbi/*.Report/.pbi/
